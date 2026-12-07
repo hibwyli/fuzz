@@ -8,7 +8,7 @@ DYN_SPEC=$BASE_DIR/DynSpec
 PY=$1
 if [ "$PY" != "python3.9" ] && [ "$PY" != "python3.8" ] && [ "$PY" != "python3.7" ]; then
     echo "### Support python version [python3.9 / python3.8 / python3.7]"
-    exit
+ #    exit
 fi
 
 setPython.sh $PY
@@ -89,7 +89,7 @@ do
 		let INDEX=$INDEX+1
     	continue
 	fi
-
+	# Logic call the tracer to run with unittest here 
     python -m spectrace -s $SpecFile $test &   
     Wait "python -m spectrace"
 
@@ -109,7 +109,7 @@ done
 python -m specgen -e $SpecFile
 ExprSpecFile=`python -c "from pyspec import ApiSpecGen; print(ApiSpecGen.GetSpecName(\"expr-apispec.xml\"))"`
 if [ ! -f "$ExprSpecFile" ]; then
-	exit 0
+	# exit 0
 fi
 mv $ExprSpecFile $SpecFile
 

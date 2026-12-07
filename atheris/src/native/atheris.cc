@@ -386,7 +386,7 @@ PYBIND11_MODULE(native, m) {
   m.def("Fuzz", &Fuzz);
 
   m.def("SetupCore", &SetupCore);
-  m.def("FuzzLv1", &FuzzLv1);
+  m.def("FuzzLv1", &FuzzLv1); 
   m.def("FuzzLv2", &FuzzLv2);
   m.def("SetLv2Driver", &SetLv2Driver);
   m.def("GetCovUpdateDuration", &GetCovUpdateDuration);

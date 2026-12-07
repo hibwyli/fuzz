@@ -16,6 +16,8 @@
  */
 #include "counters.h"
 
+#include <cstdint>
+
 #include <sys/mman.h>
 
 #include <iostream>

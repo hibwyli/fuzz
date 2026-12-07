@@ -10,6 +10,58 @@ python -m appgen -g -a [api-path] [apispec-path]
 python -m appgen -g -a sqlite3.dbapi2.DateFromTicks apispec.xml
 ```
 
+## SnakeCharmer-inspired diversity variants
+
+The reproducible image is built from the repository root with:
+
+```bash
+docker build -t pyrtfuzz:snakecharmer -f Dockerfile.snakecharmer .
+```
+
+The normal `CodeGen.GenPy` output remains unchanged.  The module runner can
+add extra harnesses using the dependency-aware sequence builder from
+SnakeCharmer.  It keeps objects across methods, follows return/argument
+dependencies, handles keyword-only parameters, enumerates bounded macro
+values (`0`, `1`, `-1`, `64`), and probes candidates before selecting the
+ones that execute and cover new library lines when probe mode is enabled.
+The original app is never replaced.  The number is the count of extra
+variants per API:
+
+```bash
+./tool/fuzz_module.sh calendar python3.7 /tmp/calendar-snake 30 0 \
+    --snake-diversity 2
+```
+
+Each API directory then contains the original `1#...py` app plus files named
+`1#snake#...py`, `2#snake#...py`.  The extra files use the existing
+`PyDecode`/Level-2 fuzzer and are included in both global and `--per-api`
+runs.  Probe mode is opt-in because it launches a short-lived target-Python
+process for each candidate:
+
+```bash
+./tool/fuzz_module.sh calendar python3.7 /tmp/calendar-probed 30 0 \
+    --snake-diversity 2 --snake-probe
+```
+
+To seed generated targets with literal arguments observed in CPython unit
+tests, provide the test directory explicitly.  Only statically recoverable
+literal calls are accepted; the probe still rejects a chain that does not run
+correctly:
+
+```bash
+./tool/fuzz_module.sh calendar python3.7 /tmp/calendar-tests 30 0 \
+    --snake-diversity 2 --snake-probe \
+    --snake-test-root /usr/local/lib/python3.7/test
+```
+
+The chosen values are listed as `unit_test_seeds` in each
+`snake-manifest.json`.
+
+Each API directory also has `snake-manifest.json`, recording graph edges,
+candidate call sequences, probe status, observed return types, and the
+library line coverage used by the selector.  Set
+`PYRTF_SNAKE_PROBE_TIMEOUT=5` when a target interpreter has a slow startup.
+
 ```
 # SL script
 p = PO (sqlite3.dbapi2.DateFromTicks)

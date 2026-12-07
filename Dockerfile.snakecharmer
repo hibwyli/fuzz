@@ -1,0 +1,25 @@
+FROM daybreak2019/pyrtfuzz:v1.1
+
+# Build from the PyRTFuzz repository root:
+#   docker build -t pyrtfuzz:snakecharmer -f Dockerfile.snakecharmer .
+# Copy the repository, not only the two SnakeCharmer files.  The base image
+# contains an older checkout, which made locally added tools disappear when
+# the image was used without a bind mount.
+COPY . /root/PyRTFuzz/
+
+LABEL org.pyrtfuzz.tools="full-repo" \
+      org.pyrtfuzz.snakecharmer="enabled"
+
+WORKDIR /root/PyRTFuzz
+ENV PYTHONPATH="/root/PyRTFuzz/fuzzwrapper:/root/PyRTFuzz/apispec/PyGen"
+
+RUN find /root/PyRTFuzz/tool -type f -name '*.sh' -exec chmod +x {} + && \
+    chmod +x /root/PyRTFuzz/connect.sh && \
+    for version in 3.7 3.8 3.9; do \
+        cp /root/PyRTFuzz/apispec/PyGen/pygen/script.py \
+           "/root/anaconda3/lib/python${version}/site-packages/pygen/script.py"; \
+        cp /root/PyRTFuzz/apispec/PyGen/pygen/snake_diversity.py \
+           "/root/anaconda3/lib/python${version}/site-packages/pygen/snake_diversity.py"; \
+    done
+
+CMD ["bash"]

@@ -154,7 +154,16 @@ class CodeGen ():
 
         if self.PrintTime != None:
             print ("### Generate python done, Time: %s, RAM Used (MB): %.2f" %(datetime.now(), psutil.virtual_memory()[3]/1000000.0))
-      
+
+        history_path = os.path.join("fuzzlog", "slang_history.log")
+        try:
+            os.makedirs(os.path.dirname(history_path), exist_ok=True)
+            timestamp = datetime.now().astimezone().isoformat(timespec="milliseconds")
+            app_path = os.path.abspath(PyFile)
+            with open(history_path, "a", encoding="utf-8") as history:
+                history.write(f"[{timestamp}] API={ApiExpr} APP={app_path}\n{Script}\n")
+        except OSError as error:
+            print(f"Could not write SLang history to {history_path}: {error}", file=sys.stderr)
 
     def DefaultNumber (self):
         Number = os.environ.get ("INIT_SEED_NUM")

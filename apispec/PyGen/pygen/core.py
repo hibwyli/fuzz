@@ -240,8 +240,8 @@ class Core ():
             if Value == None:
                 raise Exception("Exe fail: " + cmd)
 
-            if Var != None:
-                self.Push (Var, Value)
+            if Var != None: 
+                self.Push (Var, Value) # Push into app queue  
             else:
                 self.Push ('Default', Value)
             
